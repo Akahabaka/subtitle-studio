@@ -1,5 +1,7 @@
 # 字幕工坊 · Subtitle Studio
 
+![Subtitle Studio: lossless remuxing, soft subtitle muxing, high-quality burn-in](docs/images/cover-github.png)
+
 [简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
 
 A desktop tool with a Chinese interface for remuxing videos and working with subtitles on Windows 11 x64. All media processing happens locally. Configure individual videos or process multiple videos in a sequential queue.

@@ -1,5 +1,7 @@
 # 字幕工坊 · Subtitle Studio
 
+![字幕工坊：ロスレスリマックス / 字幕格納 / 高画質焼き込み](docs/images/cover-github.png)
+
 [简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
 
 Windows 11 x64 向けの、中国語 UI を備えた動画リマックス・字幕処理ツールです。メディア処理はすべてローカルで行います。動画ごとの設定と、複数動画を順番に処理するキューに対応しています。
