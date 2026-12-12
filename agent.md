@@ -1,5 +1,18 @@
 # Subtitle Studio 开发约定
 
+本文件是仓库唯一的开发与 AI 代理说明，包含产品约束、构建命令、验证要求和发布规则。修改代码前先通读。
+
+## 仓库结构
+
+```text
+SubtitleStudio/        WPF 应用源码（见下方“模块职责”）
+tests/                 真实引擎集成测试，每个子目录是一个独立控制台项目
+  fixtures/            示例 ASS / SRT；其余素材由 生成素材.ps1 生成，不入库
+scripts/               发布包运行库签名检查
+docs/                  使用说明、验收报告、发布流程、第三方组件许可
+README*.md             中 / 英 / 日 三语说明，内容保持同步
+```
+
 ## 产品目标
 
 Windows 11 x64、C# / .NET 10 / WPF 的中文桌面工具，支持批量队列，按顺序逐个处理本地视频。主要功能是无损换封装、多字幕 MKV 内封和高画质 SDR 字幕烧录。保持对初学者友好，避免在界面里要求用户填写 FFmpeg 命令。
@@ -20,8 +33,8 @@ Windows 11 x64、C# / .NET 10 / WPF 的中文桌面工具，支持批量队列�
 - `SubtitleStudio/JobRunner.cs`：任务快照的校验和执行；MKVToolNix 与 FFmpeg 参数；输出验证。
 - `SubtitleStudio/SubtitleInspector.cs`：文字预览、ASS 引用字体、系统/新增/已有附件字体匹配。
 - `SubtitleStudio/MainWindow.xaml(.cs)`：界面、选择状态、进度和取消。处理期间锁定设置。
-- `BatchQueue.cs`：任务深拷贝、同名字幕匹配、顺序执行、失败继续和取消/重试；不要按索引盲目复用其他视频的轨道。
-- `UserPreferences.cs`：本地 JSON 设置、原子替换与损坏回退，不保存媒体历史和任务队列。
+- `SubtitleStudio/BatchQueue.cs`：任务深拷贝、同名字幕匹配、顺序执行、失败继续和取消/重试；不要按索引盲目复用其他视频的轨道。
+- `SubtitleStudio/UserPreferences.cs`：本地 JSON 设置、原子替换与损坏回退，不保存媒体历史和任务队列。
 - `tests/`：使用真实引擎的集成测试。素材由脚本生成，字体取本机可用文件。
 
 ## 容易出错的地方

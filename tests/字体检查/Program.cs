@@ -1,7 +1,7 @@
 using SubtitleStudio;
 using System.IO;
 var root=Path.GetFullPath(args[0]);var engine=new MediaEngine(Path.GetFullPath(args[1]));
-var media=await engine.Probe(Path.Combine(root,"edge-output","nonzero_输出.mkv"),default);
+var media=await engine.Probe(Path.Combine(root,"edge-output","nonzero_output.mkv"),default);
 var srt=media.Tracks.First(t=>t.Type=="subtitle");
 var internalReport=await SubtitleInspector.Inspect(engine,media,srt,[],default);
 if(!internalReport.Contains("中文字幕测试"))throw new Exception("已有字幕文字预览失败");

@@ -5,7 +5,14 @@
 A desktop tool with a Chinese interface for remuxing videos and working with subtitles on Windows 11 x64. All media processing happens locally. Configure individual videos or process multiple videos in a sequential queue.
 ~~Here to help clip translators and video creators! Thank you, ChatGPT!~~
 
-> The current stable release is 1.0.0. The main processing workflows and dedicated subtitle burn-in tests have passed. Testing on a clean Windows 11 installation and under actual disk exhaustion remains incomplete. Preview a frame and generate a 10-second sample before a full burn-in.
+> The current stable release is 1.1.0. The main processing workflows and dedicated subtitle burn-in tests have passed. Testing on a clean Windows 11 installation and under actual disk exhaustion remains incomplete. Preview a frame and generate a 10-second sample before a full burn-in.
+
+![High-quality burn-in: tracks, external subtitles, frame preview, and burn-in settings](docs/images/burn.png)
+
+<table><tr>
+<td><img src="docs/images/remux.png" alt="Lossless remuxing: track compatibility and output format"></td>
+<td><img src="docs/images/queue.png" alt="Processing queue: three jobs completed in order"></td>
+</tr><tr><td align="center">Lossless remuxing</td><td align="center">Batch queue</td></tr></table>
 
 ## Three modes
 
@@ -28,19 +35,19 @@ The application interface is currently in Chinese. Chinese button labels below h
 3. Check the subtitle text and fonts, and choose an output folder.
 4. For burn-in, preview a frame and create a short sample before starting the full job.
 
-Edit the output base name beside the output folder, or click **选择位置和文件名…** (Choose location and file name) to set both. The default is `original_name_output`, with automatic numbering for conflicts. Individually configured queue jobs keep their custom names. Batch import uses each video’s original name. The external subtitle and font panel appears in the muxing and burn-in modes.
+Edit the output base name beside the output folder, or click **浏览…** (Browse) to set both. The default is `original_name_output`, with automatic numbering for conflicts. Individually configured queue jobs keep their custom names. Batch import uses each video’s original name. The external subtitle and font panel appears in the muxing and burn-in modes.
 
 See the [user guide](docs/使用说明.md) and [acceptance test report](docs/验收报告.md), both currently in Chinese.
 
 ### Remembered settings and batch processing
 
-The application saves the mode, output format, output folder, and SRT font, size, and position when you close it normally, start processing, or add jobs to the queue. Settings are stored in `%LOCALAPPDATA%/SubtitleStudio/settings.json` and restored on startup. Corrupt settings fall back to defaults. Source files, track selections, subtitle/font file lists, and the queue are not restored across sessions.
+The mode, output format, output folder, and SRT style are saved to `%LOCALAPPDATA%/SubtitleStudio/settings.json` and restored on startup. Source files, track selections, and the queue are not saved.
 
-- Configure a video and click **当前配置加入队列** (Add current configuration to queue). Each job keeps its own settings. Remuxing, muxing, and burn-in jobs can share a queue.
-- Select a mode and output folder, then click **批量选择视频…** (Select multiple videos) or drag in multiple videos. Batch import keeps all source tracks and uses the default audio track, currently added font attachments, and SRT style settings. Incompatible tracks are reported; configure that file individually and deselect the incompatible track before adding it.
-- Muxing matches ASS/SRT files in the same folder with the same base name: for example, `Episode01.mp4` matches `Episode01.ass` and `Episode01.srt`. Burn-in requires exactly one matching external subtitle; if none exists, it uses the sole embedded subtitle track. Ambiguous matches require individual configuration. Automatic import recognizes UTF-8/UTF-16; configure GB18030 manually.
-- Use **查看任务设置** (View job settings) to review a selected job, then **开始队列 / 重试未完成** (Start queue / Retry unfinished). A failed job does not stop subsequent jobs. Cancel stops the queue; retry skips completed jobs. Outputs remain automatically numbered and never overwrite source files.
-- Changing the interface settings does not modify jobs already queued. Remove and re-add a job to change its configuration. The queue is not saved on exit, and interrupted encoding cannot resume from a checkpoint.
+- **One at a time**: configure a video, then click **加入队列** (Add to queue) at the bottom. Each job keeps its own settings.
+- **Batch import**: on the **处理队列** (Queue) page, click **批量选择视频…** (Select multiple videos) or drag in several videos. ASS/SRT files with the same base name in the same folder are matched automatically.
+- **Run**: click **开始队列 / 重试未完成** (Start queue / Retry unfinished). A failed job does not stop the rest; retry skips completed jobs.
+
+Matching rules, encoding detection, and caveats are described in the [user guide](docs/使用说明.md#设置记忆和批量处理) (Chinese).
 
 ### Processing limits
 

@@ -23,6 +23,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent(); Subtitles.ItemsSource = subtitles;
         Queue.ItemsSource = queue;
+        queue.CollectionChanged += (_, _) => QueueCount.Text = queue.Count.ToString(CultureInfo.InvariantCulture);
+        var version = typeof(MainWindow).Assembly.GetName().Version;
+        VersionText.Text = "本地处理 · v" + (version == null ? "?" : version.ToString(3));
         var saved = UserPreferences.Load(UserPreferences.FilePath);
         Destination.Text = saved.Destination ?? Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
         Mode.SelectedIndex = Math.Clamp(saved.Mode, 0, 2);
@@ -110,7 +113,14 @@ public partial class MainWindow : Window
     }
     private void ModeChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (Container == null || BurnPanel == null || SubtitlePanel == null || OutputExtension == null) return;
+        if (Container == null || BurnPanel == null || SubtitlePanel == null || OutputExtension == null || ModeTitle == null) return;
+        (ModeTitle.Text, ModeDescription.Text) = Mode.SelectedIndex switch
+        {
+            1 => ("字幕内封", "把多份 ASS / SRT 与字体附件封装进 MKV，播放时可开关字幕。"),
+            2 => ("高画质字幕烧录", "用 libass 渲染字幕并重新编码画面；预览、试输出与正式结果共用同一设置。"),
+            _ => ("无损换封装", "在 MKV / MP4 间转换容器，音视频编码数据保持不变。")
+        };
+        if (ReferenceEquals(sender, Mode) && e != null) SetQueueView(false);
         Container.IsEnabled = Mode.SelectedIndex == 0;
         if (Mode.SelectedIndex == 1) Container.SelectedIndex = 0;
         if (Mode.SelectedIndex == 2) Container.SelectedIndex = 1;
@@ -151,7 +161,13 @@ public partial class MainWindow : Window
             cancellation = new(); Settings.IsEnabled = false; StartButton.IsEnabled = false; BatchStartButton.IsEnabled = false; elapsed.Restart();
             var result = await new JobRunner(engine).Execute(job, kind, cancellation.Token, (phase, p) => Dispatcher.Invoke(() => { Progress.Value = p; Status.Text = $"{phase} · {p:F0}% · 已用时 {elapsed.Elapsed:hh\\:mm\\:ss}"; }));
             Status.Text = "完成 · " + result;
-            if (kind == "preview") { var bitmap = new BitmapImage(); bitmap.BeginInit(); bitmap.CacheOption = BitmapCacheOption.OnLoad; bitmap.UriSource = new Uri(result); bitmap.EndInit(); new Window { Title = "字幕画面预览", Owner = this, Width = 960, Height = 620, Content = new Image { Source = bitmap, Stretch = Stretch.Uniform } }.Show(); }
+            if (kind == "preview")
+            {
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit(); bitmap.CacheOption = BitmapCacheOption.OnLoad; bitmap.UriSource = new Uri(result); bitmap.EndInit();
+                PreviewImage.Source = bitmap;
+                PreviewHint.Visibility = Visibility.Collapsed;
+            }
         }
         catch (Exception ex) { Failure(ex); }
         finally { elapsed.Stop(); cancellation?.Dispose(); cancellation = null; Settings.IsEnabled = true; StartButton.IsEnabled = true; BatchStartButton.IsEnabled = true; }
@@ -199,6 +215,7 @@ public partial class MainWindow : Window
                 catch (Exception ex) { queue.Add(new(path, null, "需单独配置 · " + ex.Message)); errorLog += path + "\n" + ex + "\n"; }
             }
             Status.Text = "批量检查完成。请查看队列；需要单独配置的文件不会执行。";
+            SetQueueView(true);
         }
         catch (Exception ex) { Failure(ex); }
         finally { cancellation?.Dispose(); cancellation = null; Settings.IsEnabled = true; StartButton.IsEnabled = true; BatchStartButton.IsEnabled = true; }
@@ -278,5 +295,19 @@ public partial class MainWindow : Window
         catch (Exception ex) { Failure(ex); }
     }
     private void OpenOutput(object sender, RoutedEventArgs e) { try { if (Directory.Exists(Destination.Text)) System.Diagnostics.Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { Path.GetFullPath(Destination.Text) }, UseShellExecute = true }); } catch (Exception ex) { Failure(ex); } }
+    private void ShowSettingsView(object sender, RoutedEventArgs e) => SetQueueView(false);
+    private void ShowQueueView(object sender, RoutedEventArgs e) => SetQueueView(true);
+    // The selected mode stays highlighted on the queue page: batch import uses it.
+    private void SetQueueView(bool showQueue)
+    {
+        QueueView.Visibility = showQueue ? Visibility.Visible : Visibility.Collapsed;
+        SettingsView.Visibility = showQueue ? Visibility.Collapsed : Visibility.Visible;
+        QueueNav.IsChecked = showQueue;
+    }
+    private void OpenPreviewWindow(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (PreviewImage.Source is BitmapSource bitmap)
+            new Window { Title = "字幕画面预览", Owner = this, Width = 960, Height = 620, Content = new Image { Source = bitmap, Stretch = Stretch.Uniform } }.Show();
+    }
     private void ShowText(string title, string text) => new Window { Title = title, Owner = this, Width = 850, Height = 600, Content = new TextBox { Text = text, IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(16) } }.Show();
 }
